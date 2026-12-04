@@ -7,7 +7,7 @@ A standalone Thunderbird add-on that:
 
 This is an unofficial project. It is not affiliated with or endorsed by Proton AG.
 
-> **Status:** the code has been syntax-checked and the `.ics` extraction has been unit-tested, but the add-on has not yet been validated end to end inside Thunderbird. Treat it as a first version.
+> **Status:** confirmed working end to end in Thunderbird (December 2026): opening Proton Calendar from the spaces toolbar and importing an event from an email.
 
 ## Why
 
