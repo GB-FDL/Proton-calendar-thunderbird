@@ -1,0 +1,32 @@
+{
+  "extDescription": {
+    "message": "Ouvre Proton Calendar dans un onglet de Thunderbird et y importe les invitations et fichiers .ics reçus par email."
+  },
+  "actionTitle": {
+    "message": "Ajouter à Proton Calendar"
+  },
+  "noMessage": {
+    "message": "Aucun message affiché."
+  },
+  "noIcs": {
+    "message": "Ce message ne contient ni invitation ni fichier .ics."
+  },
+  "errNoCalendar": {
+    "message": "Proton Calendar n'est pas prêt (connexion requise ?). Connectez-vous puis recliquez sur le bouton."
+  },
+  "errNoModal": {
+    "message": "Proton Calendar n'a pas ouvert sa fenêtre d'import (une fenêtre ou un événement est peut-être déjà ouvert)."
+  },
+  "errNoContact": {
+    "message": "Impossible de communiquer avec l'onglet Proton Calendar."
+  },
+  "errGeneric": {
+    "message": "L'import automatique a échoué."
+  },
+  "saveHint": {
+    "message": "Vous pouvez enregistrer le fichier .ics et l'importer à la main."
+  },
+  "errPrefix": {
+    "message": "Erreur :"
+  }
+}

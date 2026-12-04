@@ -10,6 +10,7 @@ The add-on is a Manifest V3 Thunderbird WebExtension with no build step and no d
 | `src/background.js` | Background page | Creates the space, handles the button click, finds the `.ics`, opens the tab, talks to the content script. |
 | `src/mime.js` | Background page | Minimal MIME parser used as a last-resort way to find calendar parts in the raw message. |
 | `src/content.js` | `calendar.proton.me` page | Simulates dropping the `.ics` file onto the calendar grid. |
+| `src/_locales/` | – | Interface strings in English (default) and French. |
 | `src/icon.svg` | – | Generic calendar icon (not a Proton asset). |
 
 ## Flow

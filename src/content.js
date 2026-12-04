@@ -1,11 +1,11 @@
-// Script exécuté dans la page calendar.proton.me.
-// Proton Calendar accepte le glisser-déposer d'un fichier .ics sur la grille :
-// on simule ce dépôt, ce qui ouvre la fenêtre d'import officielle de Proton.
+// Runs in the calendar.proton.me page.
+// Proton Calendar accepts .ics files dropped onto the grid: we simulate that
+// drop, which opens Proton's own import dialog.
 (() => {
   if (window.__pcicsLoaded) return;
   window.__pcicsLoaded = true;
 
-  const GRID = ".calendar-time-grid, .is-month-view"; // vues jour/semaine et mois
+  const GRID = ".calendar-time-grid, .is-month-view"; // day/week views and month view
   const MODAL = "dialog, [role='dialog'], .modal-two";
 
   function waitFor(test, timeout) {

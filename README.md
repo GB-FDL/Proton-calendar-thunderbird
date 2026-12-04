@@ -18,9 +18,9 @@ Proton Calendar has no CalDAV endpoint, and Proton Mail Bridge only handles mail
 | Button | Where | What it does |
 | --- | --- | --- |
 | **Proton Calendar** | Spaces toolbar (left edge) | Opens `https://calendar.proton.me` in a Thunderbird tab. |
-| **Ajouter à Proton Calendar** | Message header | Finds the event in the displayed message, switches to the Proton Calendar tab and hands the file to Proton's import dialog. |
+| **Add to Proton Calendar** | Message header | Finds the event in the displayed message, switches to the Proton Calendar tab and hands the file to Proton's import dialog. |
 
-The user-facing labels and notifications are currently in French.
+The interface is available in English and French and follows Thunderbird's language.
 
 ## Requirements
 
@@ -34,10 +34,12 @@ The user-facing labels and notifications are currently in French.
 3. If you use *Proton Calendar Toolbar Button*, remove it to avoid two identical buttons.
 4. Click the new **Proton Calendar** button and sign in.
 
+Versions before 2.1 used a different add-on ID: if you installed one, remove it first, as 2.1 will not replace it automatically.
+
 ## Usage
 
 1. Open an email that contains an invitation or an `.ics` attachment.
-2. Click **Ajouter à Proton Calendar** in the message header.
+2. Click **Add to Proton Calendar** in the message header.
 3. The Proton Calendar tab comes to the front and Proton's import dialog opens with the event.
 4. Choose the target calendar and confirm.
 
@@ -74,12 +76,12 @@ Nothing is sent anywhere except to the Proton Calendar page you are signed in to
 
 ## Troubleshooting
 
-| Notification (French) | Meaning | Fix |
+| Notification | Meaning | Fix |
 | --- | --- | --- |
-| *Ce message ne contient ni invitation ni fichier .ics.* | No calendar data found in the message. | Check the message really has an invitation or `.ics` attachment. |
-| *Proton Calendar n'est pas prêt…* | The calendar grid did not appear within 30 s. | Sign in in the Proton Calendar tab, then click the button again. |
-| *Proton Calendar n'a pas ouvert sa fenêtre d'import…* | The drop was sent but no dialog opened. | Close any open dialog or event popover in Proton Calendar and retry. |
-| *Impossible de communiquer avec l'onglet Proton Calendar.* | The content script could not be reached. | Reload the Proton Calendar tab and retry. |
+| *This message contains no invitation or .ics file.* | No calendar data found in the message. | Check the message really has an invitation or `.ics` attachment. |
+| *Proton Calendar is not ready…* | The calendar grid did not appear within 30 s. | Sign in in the Proton Calendar tab, then click the button again. |
+| *Proton Calendar did not open its import dialog…* | The drop was sent but no dialog opened. | Close any open dialog or event popover in Proton Calendar and retry. |
+| *Could not communicate with the Proton Calendar tab.* | The content script could not be reached. | Reload the Proton Calendar tab and retry. |
 
 Debug output is prefixed with `pcics` in the Error Console (**Ctrl+Shift+J**).
 
@@ -87,6 +89,7 @@ Debug output is prefixed with `pcics` in the Error Console (**Ctrl+Shift+J**).
 
 ```
 src/            add-on source (manifest, background, content script, icon)
+src/_locales/   interface strings (en, fr)
 docs/           architecture notes
 dist/           built .xpi packages
 build.sh        packages src/ into dist/
@@ -100,4 +103,4 @@ The spaces-toolbar idea comes from [Proton Calendar Toolbar Button](https://gith
 
 ## License
 
-No license has been chosen yet.
+[MIT](LICENSE).

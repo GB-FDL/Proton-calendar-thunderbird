@@ -1,5 +1,5 @@
-// Recherche des contenus iCalendar dans le source brut d'un message (secours
-// quand l'invitation n'est pas une pièce jointe mais une partie text/calendar).
+// Finds iCalendar content in the raw source of a message (fallback for
+// invitations that are an inline text/calendar part, not an attachment).
 (function (root) {
   function bytesFromBinary(str) {
     const out = new Uint8Array(str.length);

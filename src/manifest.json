@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Proton Calendar pour Thunderbird",
-  "description": "Ouvre Proton Calendar dans un onglet de Thunderbird et y importe les invitations et fichiers .ics reçus par email.",
-  "version": "2.0",
-  "author": "Usage personnel",
+  "name": "Proton Calendar for Thunderbird",
+  "description": "__MSG_extDescription__",
+  "version": "2.1",
+  "author": "GB-FDL",
   "browser_specific_settings": {
     "gecko": {
-      "id": "proton-calendar-ics-import@local",
+      "id": "proton-calendar-for-thunderbird@gb-fdl",
       "strict_min_version": "128.0"
     }
   },
@@ -30,8 +30,8 @@
     ]
   },
   "message_display_action": {
-    "default_title": "Ajouter à Proton Calendar",
-    "default_label": "Ajouter à Proton Calendar",
+    "default_title": "__MSG_actionTitle__",
+    "default_label": "__MSG_actionTitle__",
     "default_icon": "icon.svg"
   },
   "content_scripts": [
@@ -44,5 +44,7 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "default_locale": "en",
+  "homepage_url": "https://github.com/GB-FDL/Proton-calendar-thunderbird"
 }

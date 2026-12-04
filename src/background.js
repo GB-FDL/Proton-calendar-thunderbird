@@ -1,15 +1,16 @@
-// Proton Calendar pour Thunderbird (tout-en-un)
-// 1) Bouton dans la barre d'espaces : ouvre Proton Calendar dans un onglet.
-// 2) Bouton dans l'en-tête du message : récupère le .ics du message affiché et
-//    le dépose dans l'onglet Proton Calendar, qui ouvre sa fenêtre d'import.
+// Proton Calendar for Thunderbird
+// 1) Spaces toolbar button: opens Proton Calendar in a tab.
+// 2) Message header button: takes the .ics from the displayed message and
+//    drops it into the Proton Calendar tab, which opens its import dialog.
 
 const PROTON_URL = "https://calendar.proton.me/";
 const SPACE_NAME = "ProtonCalendar";
 const MSG_TYPE = "pcics-import";
 
+const t = (key) => browser.i18n.getMessage(key);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Crée le bouton de la barre d'espaces s'il n'existe pas encore, et renvoie l'espace.
+// Creates the spaces toolbar button if it does not exist yet, and returns the space.
 async function ensureSpace() {
   const mine = await browser.spaces.query({ isSelfOwned: true }).catch(() => []);
   const existing = mine.find((s) => s.name === SPACE_NAME);
@@ -19,7 +20,7 @@ async function ensureSpace() {
     defaultIcons: "icon.svg",
   });
 }
-ensureSpace().catch((e) => console.error("pcics: création du bouton impossible", e));
+ensureSpace().catch((e) => console.error("pcics: could not create the space", e));
 
 function notify(message) {
   return browser.notifications
@@ -59,9 +60,9 @@ async function rawAsBinaryString(messageId) {
   return s;
 }
 
-// Renvoie { name, ics } ou null.
+// Returns { name, ics } or null.
 async function findIcs(messageId) {
-  // 1) pièce jointe .ics
+  // 1) .ics attachment
   try {
     const attachments = await browser.messages.listAttachments(messageId);
     for (const att of attachments.filter(looksLikeIcs)) {
@@ -70,27 +71,27 @@ async function findIcs(messageId) {
       if (ics.includes("BEGIN:VCALENDAR")) return { name: safeName(att.name), ics };
     }
   } catch (e) {
-    console.warn("pcics: lecture des pièces jointes impossible", e);
+    console.warn("pcics: could not read attachments", e);
   }
-  // 2) partie text/calendar intégrée au corps (invitations Google, Outlook…)
+  // 2) inline text/calendar part (Google, Outlook invitations…)
   try {
     const found = walkParts(await browser.messages.getFull(messageId), []);
     if (found.length) return { name: safeName(found[0].name), ics: found[0].ics };
   } catch (e) {
-    console.warn("pcics: getFull impossible", e);
+    console.warn("pcics: getFull failed", e);
   }
-  // 3) secours : analyse du source brut
+  // 3) fallback: parse the raw source
   try {
     const found = PCICS_findCalendarParts(await rawAsBinaryString(messageId));
     if (found.length) return { name: safeName(found[0].name), ics: found[0].ics };
   } catch (e) {
-    console.warn("pcics: analyse du source impossible", e);
+    console.warn("pcics: could not parse the raw source", e);
   }
   return null;
 }
 
 async function openProtonTab() {
-  // a) onglet Proton Calendar déjà ouvert (celui du bouton de la barre d'espaces, par exemple)
+  // a) a Proton Calendar tab is already open (e.g. the space's tab)
   const tabs = await browser.tabs.query({});
   const existing = tabs.find((t) => (t.url || "").startsWith(PROTON_URL));
   if (existing) {
@@ -98,15 +99,15 @@ async function openProtonTab() {
     if (existing.windowId !== undefined) await browser.windows.update(existing.windowId, { focused: true }).catch(() => {});
     return existing;
   }
-  // b) sinon, ouvrir l'espace Proton Calendar de cette extension
+  // b) otherwise open this add-on's Proton Calendar space
   try {
     const space = await ensureSpace();
     const tab = await browser.spaces.open(space.id);
     if (tab && tab.id !== undefined) return tab;
   } catch (e) {
-    console.info("pcics: ouverture de l'espace impossible, onglet classique utilisé", e);
+    console.info("pcics: could not open the space, using a regular tab", e);
   }
-  // c) à défaut, un onglet classique
+  // c) last resort: a regular tab
   return browser.tabs.create({ url: PROTON_URL, active: true });
 }
 
@@ -118,7 +119,7 @@ async function deliver(tabId, payload) {
       const answer = await browser.tabs.sendMessage(tabId, payload);
       if (answer) return answer;
     } catch (e) {
-      // Le script de page n'est pas encore là : on l'injecte une fois, puis on réessaie.
+      // The content script is not there yet: inject it once, then retry.
       if (!injected) {
         injected = true;
         await browser.scripting.executeScript({ target: { tabId }, files: ["content.js"] }).catch(() => {});
@@ -134,7 +135,7 @@ async function saveCopy({ name, ics }) {
   try {
     await browser.downloads.download({ url, filename: name, saveAs: true });
   } catch (e) {
-    console.warn("pcics: enregistrement annulé ou impossible", e);
+    console.warn("pcics: save cancelled or failed", e);
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
@@ -154,25 +155,20 @@ async function getDisplayedMessage(tab) {
 browser.messageDisplayAction.onClicked.addListener(async (tab) => {
   try {
     const message = await getDisplayedMessage(tab);
-    if (!message) return notify("Aucun message affiché.");
+    if (!message) return notify(t("noMessage"));
 
     const found = await findIcs(message.id);
-    if (!found) return notify("Ce message ne contient ni invitation ni fichier .ics.");
+    if (!found) return notify(t("noIcs"));
 
     const protonTab = await openProtonTab();
     const answer = await deliver(protonTab.id, { type: MSG_TYPE, name: found.name, ics: found.ics });
     if (answer.ok) return;
 
-    const reasons = {
-      "no-calendar": "Proton Calendar n'est pas prêt (connexion requise ?). Connectez-vous puis recliquez sur le bouton.",
-      "no-modal": "Proton Calendar n'a pas ouvert sa fenêtre d'import (une fenêtre ou un événement est peut-être déjà ouvert).",
-      "no-contact": "Impossible de communiquer avec l'onglet Proton Calendar.",
-    };
-    await notify((reasons[answer.reason] || "L'import automatique a échoué.") +
-      " Vous pouvez enregistrer le fichier .ics et l'importer à la main.");
+    const reasons = { "no-calendar": "errNoCalendar", "no-modal": "errNoModal", "no-contact": "errNoContact" };
+    await notify(t(reasons[answer.reason] || "errGeneric") + " " + t("saveHint"));
     await saveCopy(found);
   } catch (e) {
     console.error("pcics:", e);
-    notify("Erreur : " + (e && e.message ? e.message : e));
+    notify(t("errPrefix") + " " + (e && e.message ? e.message : e));
   }
 });
