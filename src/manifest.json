@@ -3,7 +3,7 @@
   "name": "Proton Calendar for Thunderbird",
   "description": "__MSG_extDescription__",
   "version": "2.1",
-  "author": "GB-FDL",
+  "author": "Gilles Boenisch",
   "browser_specific_settings": {
     "gecko": {
       "id": "proton-calendar-for-thunderbird@gb-fdl",
